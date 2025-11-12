@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Admin - Club Inscription</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <!-- replaced text logo with IMSET SPACE logo image -->
+            <a href="index.html" class="logo">
+                <img src="logo.png" alt="IMSET SPACE Logo" class="logo-img">
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="inscription.html">S'inscrire</a></li>
+                <li><a href="#" id="logoutBtn" class="active">Déconnexion</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section class="dashboard-section">
+            <div class="container">
+                <h1>Tableau de Bord Admin</h1>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3 id="totalMembers">0</h3>
+                        <p>Membres totaux</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="musicCount">0</h3>
+                        <p>Groupe Musique</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="sportCount">0</h3>
+                        <p>Groupe Sport</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="cinemaCount">0</h3>
+                        <p>Groupe Cinéma</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="roboticsCount">0</h3>
+                        <p>Groupe Robotique</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <h2>Liste des Membres</h2>
+                    <table id="membersTable">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>CIN</th>
+                                <th>Niveau</th>
+                                <th>Email</th>
+                                <th>Groupe</th>
+                                <th>Date d'inscription</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                    <p id="emptyMessage" class="empty-message">Aucun membre inscrit pour le moment.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Club Inscription Space. Tous droits réservés a HAMMAMI OUSSAMA Tel: +216 58647897.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Vérifier l'authentification
+        if (!localStorage.getItem('adminLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Charger et afficher les membres
+        function loadMembers() {
+            const membres = JSON.parse(localStorage.getItem('membres') || '[]');
+            const tableBody = document.getElementById('tableBody');
+            const emptyMessage = document.getElementById('emptyMessage');
+
+            tableBody.innerHTML = '';
+
+            if (membres.length === 0) {
+                emptyMessage.style.display = 'block';
+            } else {
+                emptyMessage.style.display = 'none';
+                membres.forEach(membre => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${membre.nom}</td>
+                        <td>${membre.cin}</td>
+                        <td>${membre.niveau}</td>
+                        <td>${membre.email}</td>
+                        <td>${membre.groupe}</td>
+                        <td>${membre.dateInscription}</td>
+                        <td><button class="btn btn-delete" onclick="deleteMember(${membre.id})">Supprimer</button></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            updateStats(membres);
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats(membres) {
+            document.getElementById('totalMembers').textContent = membres.length;
+            document.getElementById('musicCount').textContent = membres.filter(m => m.groupe === 'Musique').length;
+            document.getElementById('sportCount').textContent = membres.filter(m => m.groupe === 'Sport').length;
+            document.getElementById('cinemaCount').textContent = membres.filter(m => m.groupe === 'Cinéma').length;
+            document.getElementById('roboticsCount').textContent = membres.filter(m => m.groupe === 'Robotique').length;
+        }
+
+        // Supprimer un membre
+        function deleteMember(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce membre ?')) {
+                let membres = JSON.parse(localStorage.getItem('membres') || '[]');
+                membres = membres.filter(m => m.id !== id);
+                localStorage.setItem('membres', JSON.stringify(membres));
+                loadMembers();
+            }
+        }
+
+        // Déconnexion
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'index.html';
+        });
+
+        // Charger les membres au démarrage
+        document.addEventListener('DOMContentLoaded', loadMembers);
+    </script>
+</body>
+</html>

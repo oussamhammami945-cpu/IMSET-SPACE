@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S'inscrire - Club Inscription</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <!-- replaced text logo with IMSET SPACE logo image -->
+            <a href="index.html" class="logo">
+                <img src="logo.png" alt="IMSET SPACE Logo" class="logo-img">
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="inscription.html" class="active">S'inscrire</a></li>
+                <li><a href="login.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section class="form-section">
+            <div class="container">
+                <div class="form-wrapper">
+                    <h1>Formulaire d'Inscription</h1>
+                    <form id="inscriptionForm">
+                        <div class="form-group">
+                            <label for="nom">Nom complet *</label>
+                            <input type="text" id="nom" name="nom" required>
+                            <span class="error" id="nomError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cin">CIN *</label>
+                            <input type="text" id="cin" name="cin" required>
+                            <span class="error" id="cinError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="niveau">Niveau d'études *</label>
+                            <select id="niveau" name="niveau" required>
+                                <option value="">Sélectionnez votre niveau</option>
+                                <option value="BTP">BTP TECHNICIEN DE SOUTIEN EN INFORMATIQUE DE GESTION</option>
+                                <option value="BTP">BTP CONTABLE D'ENTREPRISE</option>
+                                <option value="BTP">BTP DECORATION ET DESIGN D'INTERIEUR</option>
+                                <option value="BTS">BTS DEVELOPPEMENT SUR INTERNET</option>
+                                <option value="BTS">BTS CONTABLE INTERNATIONAL</option>
+                                <option value="BTS">BTS DECORATION ET DESIGN D'INTERIEUR</option>
+                            </select>
+                            <span class="error" id="niveauError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                            <span class="error" id="emailError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="groupe">Groupe *</label>
+                            <select id="groupe" name="groupe" required>
+                                <option value="">Sélectionnez un groupe</option>
+                                <option value="Musique">🎵 Musique</option>
+                                <option value="Sport">⚽ Sport</option>
+                                <option value="Cinéma">🎬 Cinéma</option>
+                                <option value="Robotique">🤖 Robotique</option>
+                            </select>
+                            <span class="error" id="groupeError"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">S'inscrire</button>
+                    </form>
+                    <div id="successMessage" class="success-message" style="display: none;">
+                        ✓ Inscription réussie ! Bienvenue au club.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Club Inscription Space. Tous droits réservés a HAMMAMI OUSSAMA Tel: +216 58647897.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('inscriptionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Récupérer les valeurs
+            const nom = document.getElementById('nom').value.trim();
+            const cin = document.getElementById('cin').value.trim();
+            const niveau = document.getElementById('niveau').value;
+            const email = document.getElementById('email').value.trim();
+            const groupe = document.getElementById('groupe').value;
+
+            // Réinitialiser les erreurs
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+
+            let isValid = true;
+
+            // Validation
+            if (!nom) {
+                document.getElementById('nomError').textContent = 'Le nom est requis';
+                isValid = false;
+            }
+            if (!cin) {
+                document.getElementById('cinError').textContent = 'Le CIN est requis';
+                isValid = false;
+            }
+            if (!niveau) {
+                document.getElementById('niveauError').textContent = 'Sélectionnez un niveau';
+                isValid = false;
+            }
+            if (!email || !email.includes('@')) {
+                document.getElementById('emailError').textContent = 'Email invalide';
+                isValid = false;
+            }
+            if (!groupe) {
+                document.getElementById('groupeError').textContent = 'Sélectionnez un groupe';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Créer l'objet membre
+            const membre = {
+                id: Date.now(),
+                nom,
+                cin,
+                niveau,
+                email,
+                groupe,
+                dateInscription: new Date().toLocaleDateString('fr-FR')
+            };
+
+            // Sauvegarder dans localStorage
+            const membres = JSON.parse(localStorage.getItem('membres') || '[]');
+            membres.push(membre);
+            localStorage.setItem('membres', JSON.stringify(membres));
+
+            // Afficher le message de succès
+            document.getElementById('inscriptionForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+
+            // Réinitialiser après 2 secondes
+            setTimeout(() => {
+                document.getElementById('inscriptionForm').reset();
+                document.getElementById('inscriptionForm').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
